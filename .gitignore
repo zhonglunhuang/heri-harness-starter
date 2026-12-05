@@ -1,0 +1,53 @@
+# ── 祕密：env 實檔一律不進版控，只保留 .example ──
+# （setup 初始化後，依技術棧補上專案的 env 路徑）
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# 戰情資料夾：PM 討論過程 / demo 素材，屬臨時工作狀態，一律不進版控
+# （正式產出走 tickets/ 與 docs/SPEC.md）
+cache/
+
+# 各條 session 的隔離工作區（make worktree 開的；內嵌 git 版本庫，絕不進版控）
+.claude/worktrees/
+
+# 常見產物（依技術棧增補）
+node_modules/
+dist/
+coverage/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+
+# 打包結果
+backend/dist/
+frontend/dist/
+
+# 資料庫備份（可能有客人資料）。Migration 與種子資料的 SQL 要進版控
+*.sql
+*.sql.gz
+*.dump
+!backend/db/migrations/*.sql
+!backend/db/seeds/*.sql
+backups/
+logs/
+
+# OS / 編輯器
+.DS_Store
+.idea/
+.vscode/
+
+# 同步工具／檔案總管產生的重複檔（「檔名 2.副檔名」）——**預設不啟用**。
+# repo 放在雲端同步資料夾（iCloud、Dropbox、OneDrive…）時，同步衝突會自動複製一份；
+# 在工作樹之間用檔案總管拖拉、cp 搬檔也會。先前的專案因此出過四次事（重複的票檔讓 ticket-lint 對所有人變紅、
+# 重複的 CI 設定檔被當成另一支流程跑兩份）。會遇到這種情況就把下面四行取消註解。
+# 數字要吃到 2 以上的全部：只擋「2」的話，同一個檔被複製第二次就叫「檔名 3」，一路擋不到。
+# 不預設啟用的理由：它也會讓「步驟 1.png」這種正常檔名安靜地進不了版控。
+# 版控內已經有的複製檔由 make dup-lint 抓（只看程式類副檔名）。
+#*\ [0-9].*
+#*\ [0-9]/
+#*\ [0-9][0-9].*
+#*\ [0-9][0-9]/

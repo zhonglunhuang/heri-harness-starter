@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(./scripts/agent-status.sh)",
+      "Bash(scripts/agent-status.sh)",
+      "Bash(./scripts/ticket-lint.sh)",
+      "Bash(scripts/ticket-lint.sh)",
+      "Bash(./scripts/new-ticket.sh:*)",
+      "Bash(scripts/new-ticket.sh:*)",
+      "Bash(make check)",
+      "Bash(make ticket-lint)",
+      "Bash(make new-ticket:*)",
+      "Bash(make worktree-list)",
+      "Bash(make confirm-lint)",
+      "Bash(make walkthrough-lint)",
+      "Bash(make dup-lint)",
+      "Bash(make next-framework-version)",
+      "Bash(make stack-pack-lint)",
+      "Bash(make conflict-lint)",
+      "Bash(make stack-guard)",
+      "Bash(make check-fast)",
+      "Bash(bash scripts/config-loader.sh --print)",
+      "Bash(node check.mjs)",
+      "Bash(npm test)",
+      "Bash(npx vitest run *)",
+      "Bash(git status)",
+      "Bash(git diff)",
+      "Bash(git diff *)"
+    ],
+    "deny": [
+      "Bash(rm *)",
+      "PowerShell(Remove-Item *)",
+      "Bash(docker compose down *)",
+      "Read(./.env)",
+      "Edit(./backend/src/auth/**)",
+      "Read(./.claude/worktrees/*/.env)",
+      "Edit(./.claude/worktrees/*/backend/src/auth/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/ticket-gate-hook.sh",
+            "statusMessage": "檢查無票不開發閘門",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/ui-design-gate-hook.sh",
+            "statusMessage": "檢查動畫面前有沒有先套 ui-design",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/mockup-text-gate-hook.sh",
+            "statusMessage": "檢查示意圖上的文字",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/git-sync-gate-hook.sh",
+            "statusMessage": "推分支前檢查遠端同步",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/git-scope-gate-hook.sh",
+            "statusMessage": "檢查 git 指令的波及範圍",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/check-pipe-gate-hook.sh",
+            "statusMessage": "檢查檢查指令有沒有接管線",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/ui-design-mark-hook.sh",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/scripts/session-start-hook.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

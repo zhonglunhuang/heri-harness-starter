@@ -1,0 +1,54 @@
+# 「檢查」：開 PR 到 stage、以及推上 stage 時，跑票的格式檢查與 node check.mjs（＝make check-fast 的內容）。
+# PR 的結果顯示在 PR 頁面下方；推 stage 的結果在 GitHub 的 Actions 分頁。
+# 框架工具自己的測試（make check 裡的其他項目，約 4 分鐘）不在這裡跑：那些工具在這個專案沒有改過。
+# 部署由 Day 14 加上的部署流程（.github/workflows/deploy.yml）負責。
+name: 檢查
+
+on:
+  pull_request:
+    branches: [stage]
+  push:
+    branches: [stage]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: node check.mjs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      db:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: local_only
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      # 和 .env.example 一樣的本機練習值（只在這次執行的 Container 裡用）
+      DATABASE_URL: postgres://127.0.0.1:5432/app?user=app&password=local_only
+      API_PORT: 4000
+      API_BASE_URL: http://localhost:4000
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      # SESSION_SECRET 每次執行時才產生，檔案裡不寫任何值
+      - name: 產生這次執行用的 SESSION_SECRET
+        run: echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: npm ci
+      - name: 票的格式（框架的 ticket-lint）
+        run: bash scripts/ticket-lint.sh
+      - run: node check.mjs
